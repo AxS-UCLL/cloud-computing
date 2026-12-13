@@ -97,7 +97,49 @@ Je hebt hem gemaakt vanaf het sjabloon, dus dit is jouw kopie. Werk erin, commit
 elke les, en push. Indienen doe je met de link naar een commit. Hoe dat precies
 gaat, staat in de opdrachtbundel op Toledo.
 
-## Het stappeplan: Storingsmelder in containers
+---
+
+
+
+## Opdracht 2: Storingsmelder op Kubernetes
+
+Nu draait de app op een cluster in plaats van op losse containers. Er is een deployment en een service voor de app, en een deployment en een service voor de database (postgres). Alles staat in de map k8s. Het image haalt de cluster zelf op van ghcr.io (ghcr.io/axs-ucll/storingsmelder:1.0).
+
+### Opzetten
+
+Je hebt een cluster nodig, ik gebruikte die van Docker Desktop (kubeadm), en kubectl.
+
+```
+git clone https://github.com/AxS-UCLL/cloud-computing.git
+cd cloud-computing
+kubectl create namespace proef
+kubectl apply -f k8s/ -n proef
+kubectl get pods -n proef
+```
+
+Even wachten tot alles op Running staat. De app kan eerst op CrashLoopBackOff staan omdat de database nog niet klaar is, dat lost zichzelf op na een halve minuut. En dan commando opnieuw doen.
+
+Om de app te zien in je browser:
+
+```
+kubectl port-forward service/storingsmelder 8000:80 -n proef
+```
+
+Dan staat ze op http://localhost:8000 en bij http://localhost:8000/health zie je dat ze PostgreSQL gebruikt.
+
+### Wat er in k8s staat
+
+- deployment.yaml: de app, 2 replicas
+- service.yaml: adres voor de app
+- db-deployment.yaml: postgres, 1 replica
+- db-service.yaml: heet db, want die naam staat in de DATABASE_URL van de app
+
+Het wachtwoord van de database staat nog in de manifests.
+
+---
+
+
+## Het stappeplan: Storingsmelder in containers (Opdracht 1 - Lokaal met compose)
 
 De app draait in 2 containers: de app zelf (`web`) en een PostgreSQL-database (`db`). Alles start met één commando en de data overleeft een herstart.
 
